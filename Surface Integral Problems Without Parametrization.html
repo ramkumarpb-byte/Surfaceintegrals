@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Surface Integral Problems Without Parametrization</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f0f3;--card:#fbfdfe;--ink:#10303c;--mut:#5b7480;--line:#cddbe1;--acc:#0c6e8f;--red:#d6322a;--grn:#14804f;--pur:#7a3fc4;--trl:#e08a00;--grid:#dbe6ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a20;--card:#15252d;--ink:#e3eef2;--mut:#8fa9b5;--line:#2a414c;--acc:#4cc2e6;--red:#ff6e66;--grn:#4fd89a;--pur:#b98cf2;--trl:#ffb23d;--grid:#22373f}}
+:root[data-theme="dark"]{--bg:#0e1a20;--card:#15252d;--ink:#e3eef2;--mut:#8fa9b5;--line:#2a414c;--acc:#4cc2e6;--red:#ff6e66;--grn:#4fd89a;--pur:#b98cf2;--trl:#ffb23d;--grid:#22373f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 40px}
+h1{font:italic 400 clamp(26px,5vw,40px)/1.15 "STIX Two Text",Georgia,serif;margin:0 0 6px}
+h2{font:600 15px "IBM Plex Sans",sans-serif;margin:16px 0 4px}h3{font:600 14px "IBM Plex Sans",sans-serif;margin:14px 0 2px;color:var(--acc)}.card>h2:first-child{margin-top:0}
+.sub{color:var(--mut);margin:0 0 18px;max-width:72ch}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button,.btn{font:600 14px "IBM Plex Sans",sans-serif;padding:9px 13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"],.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn{font-size:13px;padding:7px 12px;color:var(--acc);border-color:var(--acc)}.btn.p{background:var(--acc);color:#fff}.btn.done{border-color:var(--grn);color:var(--grn)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{display:none;gap:16px}.panel.on{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr);align-items:start}
+.panel.one.on{grid-template-columns:1fr}
+@media(max-width:800px){.panel.on{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+canvas{width:100%;height:auto;display:block;border-radius:6px;touch-action:none}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 3px}
+select,input[type=range],input[type=text]{width:100%}
+select,input[type=text]{padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px "STIX Two Text",Georgia,serif}
+.sym{font:16px/1.6 "STIX Two Text",Georgia,serif;padding:8px 10px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 6px 6px 0;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.out{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:10px;font-size:14px}
+.out b{color:var(--mut);font-weight:400}.out span{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{color:var(--mut);font-size:13.5px;margin:8px 0 0}p{margin:6px 0}ul,ol{margin:4px 0;padding-left:20px}li{margin:3px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.q{font:18px/1.5 "STIX Two Text",Georgia,serif;margin:6px 0}
+.ok{color:var(--grn);font-weight:600}.no{color:var(--red);font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;background:var(--card)}summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Surface integrals and flux without parametrization</h1>
+<p class="sub">Compute ∬ f dS and ∬ F · n dS by projecting onto a coordinate plane, by using the gradient of an implicit equation, by geometry and symmetry, or by the divergence theorem. No r(u, v) needed.</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" id="b1">1. Methods</button>
+<button role="tab" aria-selected="false" id="b2">2. Projection visualizer</button>
+<button role="tab" aria-selected="false" id="b3">3. Worked problems</button>
+<button role="tab" aria-selected="false" id="b4">4. Practice (random)</button>
+<button role="tab" aria-selected="false" id="b5">5. Problem set</button>
+</div>
+
+<section class="panel one on" id="p1"><div class="card">
+<h2>Method 1. Project onto a coordinate plane</h2>
+<p>If the surface is a graph, use it directly as the “parametrization” (x and y play the role of u and v):</p>
+<table><tr><th>Surface</th><th>Area element</th><th>Flux element F · n dS (with the stated normal)</th></tr>
+<tr><td>z = g(x, y) over D in the xy-plane</td><td>dS = √(1 + g_x² + g_y²) dA</td><td>upward: F · ⟨−g_x, −g_y, 1⟩ dA</td></tr>
+<tr><td>y = g(x, z) over D in the xz-plane</td><td>dS = √(1 + g_x² + g_z²) dA</td><td>toward +y: F · ⟨−g_x, 1, −g_z⟩ dA</td></tr>
+<tr><td>x = g(y, z) over D in the yz-plane</td><td>dS = √(1 + g_y² + g_z²) dA</td><td>toward +x: F · ⟨1, −g_y, −g_z⟩ dA</td></tr></table>
+<p>For the flux the square root cancels: you never need to normalize the normal vector. For a sphere, cylinder or other closed surface, split it into graph pieces (upper and lower halves, front and back sheets) and add.</p>
+<h2>Method 2. Implicit surface G(x, y, z) = c</h2>
+<div class="sym">Projection onto the xy-plane (needs G_z ≠ 0):   dS = |∇G| / |G_z| dA
+Upward flux:   ∬ F · n dS = ∬_D F · ∇G / G_z dA</div>
+<p>(Use G_y or G_x in the denominator for projection onto the xz- or yz-plane.) This avoids solving for z. For the plane ax + by + cz = d it reduces to dS = √(a² + b² + c²)/|c| dA.</p>
+<h2>Method 3. Geometry and symmetry</h2>
+<ul><li><b>Flat piece:</b> n is constant, so flux = (F · n) × area, with area = (area of the shadow)/|cos γ|.</li><li><b>F · n constant</b> (for example F = r on a sphere centred at the origin, or F = ⟨x, y, 0⟩ on a cylinder around the z-axis): flux = (F · n) × surface area.</li><li><b>Symmetry:</b> over a sphere, ∬ x² dS = ∬ y² dS = ∬ z² dS = ⅓ ∬ ρ² dS; odd integrands such as ∬ z dS over a full sphere vanish.</li></ul>
+<h2>Method 4. Divergence theorem and closing a surface</h2>
+<p>For a closed surface, flux = ∭ div F dV. For an open surface S, add a simple cap S′ (a flat disk) to make it closed:</p>
+<div class="sym">flux through S = ∭ div F dV − flux through S′        (outward orientation on both)</div>
+<h2>Which method?</h2>
+<table><tr><th>If the surface is…</th><th>use</th></tr>
+<tr><td>a plane, or a graph over a nice region (disk, rectangle, triangle)</td><td>Method 1 (xy-projection, polar coordinates if D is a disk)</td></tr>
+<tr><td>vertical (cylinder side) so z = g fails</td><td>Method 1 with the xz- or yz-plane</td></tr>
+<tr><td>given by an equation that is awkward to solve</td><td>Method 2</td></tr>
+<tr><td>closed, with a field of simple divergence</td><td>Method 4</td></tr>
+<tr><td>a sphere or a plane with a symmetric or constant integrand</td><td>Method 3</td></tr></table>
+<h2>The stretch factors to remember</h2>
+<table><tr><th>Surface</th><th>dS</th></tr><tr><td>plane z = ax + by + c</td><td>√(1 + a² + b²) dA</td></tr><tr><td>cone z = √(x² + y²)</td><td>√2 dA</td></tr><tr><td>hemisphere z = √(R² − x² − y²)</td><td>(R/z) dA</td></tr><tr><td>cylinder x² + y² = R² (project to xz)</td><td>(R/|y|) dA</td></tr><tr><td>paraboloid z = x² + y²</td><td>√(1 + 4r²) dA</td></tr></table>
+<div class="row"><button class="btn" data-go="2">See the stretch factors</button><button class="btn" data-go="3">Worked problems</button><button class="btn" data-go="4">Practice</button></div>
+</div></section>
+
+<section class="panel" id="p2">
+<div class="card"><canvas id="vc" width="600" height="500" aria-label="Projection visualizer"></canvas><p class="note">Colours show the stretch factor dS/dA = 1/|cos γ| (blue = small, orange = large). Drag to rotate.</p></div>
+<div class="card">
+<label for="vs" style="margin-top:0">Surface and projection plane</label><select id="vs"></select><div class="sym" id="veq"></div>
+<label for="vn">Grid: n × n = <span id="vnv"></span> × <span id="vnv2"></span> cells in D</label><input type="range" id="vn" min="3" max="40" step="1" value="8">
+<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="va" id="val">Patch a: <span id="vav"></span></label><input type="range" id="va" min="0" max="1" step="0.01" value="0.5"></div><div><label for="vb" id="vbl">Patch b: <span id="vbv"></span></label><input type="range" id="vb" min="0" max="1" step="0.01" value="0.5"></div></div>
+<div class="out" id="vo"></div><div class="sym" id="vt"></div>
+</div></section>
+
+<section class="panel one" id="p3"><div class="card">
+<h2>Worked problems (click to reveal each solution)</h2>
+<h3>Projection onto the xy-plane</h3>
+<details><summary>1. Area of z = 2x + 3y + 1 above the triangle with vertices (0,0), (1,0), (0,1)</summary><div class="sym">g_x = 2, g_y = 3, dS = √(1 + 4 + 9) dA = √14 dA
+Area = √14 · (area of triangle) = √14 · 1/2 = √14/2 ≈ 1.871</div></details>
+<details><summary>2. ∬ z dS over the part of x + y + z = 2 in the first octant</summary><div class="sym">z = 2 − x − y, g_x = g_y = −1, dS = √3 dA, D: x, y ≥ 0, x + y ≤ 2
+∬ z dS = √3 ∬ (2 − x − y) dA = √3 · ∫₀² ∫₀^(2−x) (2 − x − y) dy dx = √3 · 8/6 = 4√3/3 ≈ 2.309</div></details>
+<details><summary>3. ∬ (x² + y²) dS over the cone z = √(x² + y²), 0 ≤ z ≤ 2</summary><div class="sym">g_x = x/r, g_y = y/r, so 1 + g_x² + g_y² = 2 and dS = √2 dA over the disk r ≤ 2
+∬ = √2 ∬ r² dA = √2 ∫₀^2π ∫₀² r³ dr dθ = √2 · 2π · 4 = 8√2π ≈ 35.54</div></details>
+<details><summary>4. A projection trick: ∬ z dS over the upper hemisphere z = √(R² − x² − y²)</summary><div class="sym">g_x = −x/z, g_y = −y/z, so dS = √(1 + (x² + y²)/z²) dA = (R/z) dA
+∬ z dS = ∬ z · (R/z) dA = R · (area of the disk) = πR³
+(The factor z cancels the singular factor 1/z at the rim.)</div></details>
+<details><summary>5. Upward flux of F = ⟨x, y, z⟩ through the paraboloid z = x² + y², x² + y² ≤ 4</summary><div class="sym">n dS = ⟨−2x, −2y, 1⟩ dA
+F · ⟨−2x, −2y, 1⟩ = −2x² − 2y² + z = −2r² + r² = −r²
+Flux = ∬ −r² dA = −∫₀^2π ∫₀² r³ dr dθ = −8π ≈ −25.13</div></details>
+<details><summary>6. Flux of F = ⟨x, y, z⟩ upward through the cone z = √(x² + y²), r ≤ 3</summary><div class="sym">⟨−g_x, −g_y, 1⟩ = ⟨−x/r, −y/r, 1⟩, so F · ⟨…⟩ = −x²/r − y²/r + r = −r + r = 0
+Flux = 0: F = r lies along the cone’s rulings, tangent to the surface.</div></details>
+<h3>Projection onto xz or yz (vertical surfaces)</h3>
+<details><summary>7. Area and ∬ z dS over the cylinder x² + y² = R², 0 ≤ z ≤ h</summary><div class="sym">Two sheets y = ±√(R² − x²) over D: −R ≤ x ≤ R, 0 ≤ z ≤ h. With g = √(R² − x²): g_x = −x/g, g_z = 0, so dS = (R/|y|) dA = R/√(R² − x²) dx dz.
+∫_{−R}^{R} R/√(R² − x²) dx = Rπ.
+Area = 2 · h · πR = 2πRh.   ∬ z dS = 2 · (h²/2) · πR = πRh².</div></details>
+<details><summary>8. Outward flux of F = ⟨x, y, 0⟩ through that cylinder side</summary><div class="sym">On the cylinder n = ⟨x, y, 0⟩/R, so F · n = (x² + y²)/R = R, a constant.
+Flux = R · area = R · 2πRh = 2πR²h.  (Geometry beats integration.)</div></details>
+<h3>Implicit surfaces</h3>
+<details><summary>9. Upward flux of F = ⟨x, y, z⟩ through the part of 2x + 3y + 6z = 12 in the first octant</summary><div class="sym">G = 2x + 3y + 6z, ∇G = ⟨2, 3, 6⟩, G_z = 6
+F · ∇G / G_z = (2x + 3y + 6z)/6 = 12/6 = 2 (constant on the plane)
+D: x, y ≥ 0, 2x + 3y ≤ 12 → area (6 · 4)/2 = 12
+Flux = 2 · 12 = 24</div></details>
+<details><summary>10. Hemisphere by the implicit method: ∬ z dS over x² + y² + z² = R², z ≥ 0</summary><div class="sym">G = x² + y² + z², ∇G = 2⟨x, y, z⟩, |∇G| = 2R, G_z = 2z
+dS = |∇G|/|G_z| dA = R/z dA (same as problem 4) → ∬ z dS = R · πR² = πR³</div></details>
+<h3>Divergence theorem shortcuts</h3>
+<details><summary>11. Outward flux of F = ⟨x, y, z⟩ through the bowl z = x² + y², z ≤ 1 (open top)</summary><div class="sym">Close it with the lid z = 1 (x² + y² ≤ 1), outward normal k.
+Total: ∭ 3 dV = 3 · (π/2) = 3π/2   (volume of the paraboloid solid = π/2)
+Lid: F · k = z = 1, area π → π
+Bowl = 3π/2 − π = π/2 ≈ 1.571 (outward = pointing out and down)</div></details>
+<details><summary>12. Outward flux of F = ⟨0, 0, z + 1⟩ through the hemisphere z = √(R² − x² − y²)</summary><div class="sym">div F = 1. Close with the base disk z = 0, outward normal −k.
+Total = ∭ 1 dV = (2/3)πR³.   Base: F · (−k) = −(0 + 1) = −1, area πR² → −πR².
+Hemisphere = (2/3)πR³ − (−πR²) = (2/3)πR³ + πR²</div></details>
+<h3>Symmetry</h3>
+<details><summary>13. ∬ x² dS and ∬ z dS over the sphere of radius R</summary><div class="sym">x² + y² + z² = R² on the sphere, so ∬ (x² + y² + z²) dS = R² · 4πR² = 4πR⁴.
+By symmetry the three integrals are equal: ∬ x² dS = 4πR⁴/3.
+∬ z dS = 0 over the whole sphere (z is odd, the upper and lower halves cancel).</div></details>
+<details><summary>14. Plane z = x over the disk x² + y² ≤ R²: ∬ x² dS and ∬ z dS</summary><div class="sym">g_x = 1, g_y = 0, dS = √2 dA.
+∬ x² dS = √2 ∬ x² dA = √2 · πR⁴/4.   ∬ z dS = √2 ∬ x dA = 0 (odd in x).</div></details>
+</div></section>
+
+<section class="panel" id="p4">
+<div class="card"><canvas id="xc" width="600" height="500" aria-label="Practice surface"></canvas><p class="note">Drag to rotate. The surface for the current problem is drawn for your intuition only; the solution never needs a parametrization.</p></div>
+<div class="card">
+<h2>Practice <span id="xsc" style="color:var(--mut);font-weight:400"></span></h2>
+<div class="q" id="xqt"></div>
+<div class="note" id="xm"></div>
+<label for="xans">Your answer (decimal, or expression such as 2*3.1416)</label><input type="text" id="xans" inputmode="decimal" autocomplete="off">
+<div class="row"><button class="btn p" id="xchk">Check</button><button class="btn" id="xhint">Hint</button><button class="btn" id="xsol">Show solution</button><button class="btn" id="xnew">New problem</button></div>
+<div id="xfb" style="margin-top:10px;min-height:22px"></div><div class="sym" id="xso" style="display:none"></div>
+</div></section>
+
+<section class="panel one" id="p5"><div class="card">
+<h2>Problem set (10 problems, all without parametrization) <span id="pscore" style="color:var(--mut);font-weight:400"></span></h2>
+<div class="row" id="pnav" style="margin-top:0"></div>
+<div class="q" id="pqt"></div><div class="note" id="pm"></div>
+<label for="pans">Your answer</label><input type="text" id="pans" inputmode="decimal" autocomplete="off" style="max-width:360px">
+<div class="row"><button class="btn p" id="pchk">Check</button><button class="btn" id="phint">Hint</button><button class="btn" id="psol">Show solution</button></div>
+<div id="pfb" style="margin-top:10px;min-height:22px"></div><div class="sym" id="pso" style="display:none"></div>
+</div></section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),PI=Math.PI,sin=Math.sin,cos=Math.cos,sq=Math.sqrt,Wd=600;
+const fm=v=>isFinite(v)?(Math.abs(v)<.0005?"0.000":(v<0?"−":"")+Math.abs(v).toFixed(3)):"undefined";
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),ctx=id=>$(id).getContext("2d");
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mk=(k,a)=>a.map(v=>k*v),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),nrm=a=>Math.hypot(...a),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function arr(c,x0,y0,x1,y1,color,w){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(!(L>3))return;c.strokeStyle=c.fillStyle=color;c.lineWidth=w||3;c.lineCap="round";c.setLineDash([]);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+const h=Math.min(12,L*.55);c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-h*cos(a-.4),y1-h*sin(a-.4));c.lineTo(x1-h*cos(a+.4),y1-h*sin(a+.4));c.closePath();c.fill()}
+const txt=(c,t,x,y,color)=>{c.fillStyle=color;c.font="italic 18px 'STIX Two Text',serif";c.fillText(t,x,y)};
+const mkV=()=>({yaw:-.8,pitch:.5,sc:1,ctr:[0,0,0],rad:1});
+const proj=(V,q)=>{const cy=cos(V.yaw),sy=sin(V.yaw),cp=cos(V.pitch),sp=sin(V.pitch),x1=q[0]*cy-q[1]*sy,y1=q[0]*sy+q[1]*cy;return[Wd/2+V.sc*x1,250-V.sc*(q[2]*cp+y1*sp),y1*cp-q[2]*sp]};
+const P3=(V,p)=>proj(V,sub(p,V.ctr));
+function scene3(c,V){const r=V.rad,P=q=>proj(V,q);c.fillStyle=col("--card");c.fillRect(0,0,Wd,500);c.strokeStyle=col("--grid");c.lineWidth=1;c.beginPath();
+for(let i=-4;i<=4;i++){const u=i/4*r;let a=P([u,-r,-r]),b=P([u,r,-r]);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);a=P([-r,u,-r]);b=P([r,u,-r]);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke();
+const o=[-r,-r,-r];[["x",[1,0,0]],["y",[0,1,0]],["z",[0,0,1]]].forEach(([n,d])=>{const a=P(o),b=P(add(o,mk(r*.7,d)));arr(c,a[0],a[1],b[0],b[1],col("--mut"),2);txt(c,n,b[0]+5,b[1]-5,col("--mut"))})}
+function rot(cv,V,cb){let k=0,x=0,y=0;cv.onpointerdown=e=>{k=1;x=e.clientX;y=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!k)return;V.yaw+=(e.clientX-x)*.008;V.pitch=Math.max(-1.4,Math.min(1.4,V.pitch+(e.clientY-y)*.008));x=e.clientX;y=e.clientY;cb()};cv.onpointerup=()=>k=0}
+const pal=[[39,64,139],[42,165,165],[244,211,94],[238,108,77]],pcl=u=>{const k=Math.max(0,Math.min(1,u))*3,i=Math.min(2,k|0),f=k-i;return pal[i].map((v,j)=>v+(pal[i+1][j]-v)*f)};
+function bndM(fs,extra=[]){const p=[...extra];fs.forEach(S=>{for(let i=0;i<=12;i++)for(let j=0;j<=12;j++)p.push(S.r(S.u0+(S.u1-S.u0)*i/12,S.v0+(S.v1-S.v0)*j/12))});const lo=[0,1,2].map(k=>Math.min(...p.map(q=>q[k]))),hi=[0,1,2].map(k=>Math.max(...p.map(q=>q[k])));return{ctr:lo.map((v,k)=>(v+hi[k])/2),rad:Math.max(...hi.map((v,k)=>v-lo[k]))/2||1}}
+function mesh(c,V,fs,n,o={}){const Q=[];let lo=1e9,hi=-1e9;fs.forEach(S=>{const g=[];for(let i=0;i<=n;i++){g.push([]);for(let j=0;j<=n;j++)g[i].push(S.r(S.u0+(S.u1-S.u0)*i/n,S.v0+(S.v1-S.v0)*j/n))}
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=g[i][j],b=g[i+1][j],d=g[i+1][j+1],e=g[i][j+1],mid=mk(.25,add(add(a,b),add(d,e))),nm=cross(sub(b,a),sub(e,a)),L=nrm(nm);if(L<1e-12)continue;const nu=mk(1/L,nm),val=o.f?o.f(mid,nu):0;if(o.f){lo=Math.min(lo,val);hi=Math.max(hi,val)}Q.push({q:[a,b,d,e],dep:P3(V,mid)[2],sh:Math.abs(dot(nu,[.35,-.45,.82])),v:val})}});
+Q.sort((p,q)=>q.dep-p.dep);Q.forEach(k=>{const pts=k.q.map(p=>P3(V,p)),rgb=o.f?pcl((k.v-lo)/(hi-lo+1e-9)):[12,110,143],s=.6+.4*k.sh;c.fillStyle=`rgba(${rgb.map(v=>Math.round(v*s)).join(",")},${o.alpha||.92})`;c.strokeStyle="rgba(255,255,255,.3)";c.lineWidth=.6;c.beginPath();pts.forEach((p,t)=>t?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke()})}
+/* ---- surface shapes (drawing only) ---- */
+const F_=(r,u0,u1,v0,v1)=>({r,u0,u1,v0,v1});
+const planeRect=(a,b,c0,p,q)=>[F_((u,v)=>[u,v,a*u+b*v+c0],0,p,0,q)],planeTri=(a,b,c0,s)=>[F_((u,w)=>[u,w*(s-u),a*u+b*w*(s-u)+c0],0,s,0,1)],planeDisk=(a,b,c0,R)=>[F_((u,v)=>[u*cos(v),u*sin(v),a*u*cos(v)+b*u*sin(v)+c0],0,R,0,2*PI)];
+const octPlane=(a,b,c,d)=>[F_((u,w)=>{const y=w*(d-a*u)/b;return[u,y,(d-a*u-b*y)/c]},0,d/a,0,1)];
+const coneS=R=>[F_((u,v)=>[u*cos(v),u*sin(v),u],0,R,0,2*PI)],hemS=R=>[F_((u,v)=>[R*sin(u)*cos(v),R*sin(u)*sin(v),R*cos(u)],0,PI/2,0,2*PI)],sphS=R=>[F_((u,v)=>[R*sin(u)*cos(v),R*sin(u)*sin(v),R*cos(u)],0,PI,0,2*PI)];
+const parS=H=>[F_((u,v)=>[u*cos(v),u*sin(v),u*u],0,sq(H),0,2*PI)],lid=(R,z)=>F_((u,v)=>[u*cos(v),u*sin(v),z],0,R,0,2*PI),cylS=(R,h)=>[F_((u,v)=>[R*cos(u),R*sin(u),v],0,2*PI,0,h)];
+/* ---- Tab 2: projection visualizer ---- */
+const R2=1.5,H2=2,Rc=1.2;
+const VS=[
+{n:"Plane z = 1 + x + y over [0, 1]² (project to xy)",faces:planeRect(1,1,1,1,1),ax:[0,0,1],a0:0,a1:1,b0:0,b1:1,ins:()=>1,lift:(a,b)=>[a,b,1+a+b],fac:()=>sq(3),ex:sq(3),eq:"g = 1 + x + y,  g_x = g_y = 1\ndS = √3 dA   (constant factor)\nArea = √3 · 1",pl:"xy"},
+{n:"Cone z = √(x² + y²), r ≤ 1.5 (project to xy)",faces:coneS(R2),ax:[0,0,1],a0:-R2,a1:R2,b0:-R2,b1:R2,ins:(a,b)=>a*a+b*b<=R2*R2,lift:(a,b)=>[a,b,sq(a*a+b*b)],fac:()=>sq(2),ex:sq(2)*PI*R2*R2,eq:"g = √(x² + y²),  g_x² + g_y² = 1\ndS = √2 dA   (constant factor)\nArea = √2 · πR²",pl:"xy"},
+{n:"Hemisphere, R = 1.5 (project to xy)",faces:hemS(R2),ax:[0,0,1],a0:-R2,a1:R2,b0:-R2,b1:R2,ins:(a,b)=>a*a+b*b<R2*R2,lift:(a,b)=>[a,b,sq(Math.max(0,R2*R2-a*a-b*b))],fac:(a,b)=>R2/sq(R2*R2-a*a-b*b),ex:2*PI*R2*R2,eq:"g = √(R² − x² − y²)\ndS = (R/z) dA,  blows up at the rim z → 0 (integrable)\nArea = 2πR²",pl:"xy"},
+{n:"Cylinder side, R = 1.2, h = 2 (project to xz)",faces:cylS(Rc,H2),ax:[0,1,0],a0:-Rc,a1:Rc,b0:0,b1:H2,ins:()=>1,lift:(a,b)=>[a,-sq(Math.max(0,Rc*Rc-a*a)),b],fac:(a)=>2*Rc/sq(Rc*Rc-a*a),ex:2*PI*Rc*H2,eq:"Two sheets y = ±√(R² − x²) over −R ≤ x ≤ R, 0 ≤ z ≤ h\ndS = (R/|y|) dA each; the factor 2 counts both sheets\nArea = 2 · h · πR",pl:"xz"}];
+VS.forEach((s,i)=>$("vs").add(new Option(s.n,i)));const V2=mkV();
+function dVis(){const S=VS[+$("vs").value],c=ctx("vc"),n=+$("vn").value,e=S.ax,b=bndM(S.faces);V2.rad=b.rad;V2.ctr=b.ctr;V2.sc=165/b.rad;scene3(c,V2);$("vnv").textContent=$("vnv2").textContent=n;
+const fl=S.pl=="xy"?(p=>[p[0],p[1],b.ctr[2]-b.rad*1.05]):(p=>[p[0],b.ctr[1]+b.rad*1.1,p[1]]);
+const sh=[[S.a0,S.b0],[S.a1,S.b0],[S.a1,S.b1],[S.a0,S.b1]].map(p=>P3(V2,fl(p)));c.fillStyle="rgba(120,160,190,.22)";c.strokeStyle=col("--mut");c.lineWidth=1.5;c.beginPath();sh.forEach((p,t)=>t?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke();
+mesh(c,V2,S.faces,S.pl=="xy"&&S.n.includes("Plane")?8:24,{f:(p,nu)=>Math.min(1/Math.max(Math.abs(dot(nu,e)),1e-3),6)});
+const da=(S.a1-S.a0)/n,db=(S.b1-S.b0)/n,pa=+$("va").value,pb=+$("vb").value,a=S.a0+pa*(S.a1-S.a0-da),bb=S.b0+pb*(S.b1-S.b0-db),ac=a+da/2,bc=bb+db/2;
+const cor=[[a,bb],[a+da,bb],[a+da,bb+db],[a,bb+db]];
+const ok=S.ins(ac,bc);if(ok){const fs2=cor.map(p=>P3(V2,fl(p)));c.fillStyle="rgba(224,138,0,.85)";c.beginPath();fs2.forEach((p,t)=>t?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();
+const tp=cor.map(p=>{const q=S.lift(Math.min(Math.max(p[0],S.a0),S.a1),p[1]);return P3(V2,q)});if(S.pl=="xy"){c.setLineDash([4,4]);c.strokeStyle=col("--ink");c.lineWidth=1;cor.forEach((p,t)=>{const a2=P3(V2,fl(p));c.beginPath();c.moveTo(a2[0],a2[1]);c.lineTo(tp[t][0],tp[t][1]);c.stroke()});c.setLineDash([])}
+c.fillStyle="rgba(214,50,42,.85)";c.strokeStyle="#000";c.beginPath();tp.forEach((p,t)=>t?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke()}
+let sum=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=S.a0+(i+.5)*da,y=S.b0+(j+.5)*db;if(S.ins(x,y))sum+=S.fac(x,y)*da*db}
+$("va").value=pa;$("vav").textContent=pa.toFixed(2);$("vbv").textContent=pb.toFixed(2);$("val").firstChild.textContent=S.pl=="xy"?"Patch x: ":"Patch x: ";$("vbl").firstChild.textContent=S.pl=="xy"?"Patch y: ":"Patch z: ";$("veq").textContent=S.eq;
+const f0=ok?S.fac(ac,bc):NaN;$("vo").innerHTML=`<b>shadow dA = Δa Δb</b><span>${fm(da*db)}</span><b>stretch factor dS/dA = 1/|cos γ|</b><span>${fm(f0)}</span><b>patch area dS</b><span>${fm(f0*da*db)}</span><b>Σ (factor × ΔA)</b><span>${fm(sum)}</span><b>exact area</b><span>${fm(S.ex)}</span><b>error</b><span>${fm(Math.abs(sum-S.ex))}</span>`;
+$("vt").textContent="Each shadow cell ΔA is stretched by 1/|cos γ| to give the patch area. Adding the stretched cells approximates the surface area; the sum converges as n grows."+(S.n.includes("Hemi")||S.n.includes("Cyl")?"\nNear the rim the factor is huge, so convergence is slower there (an improper but convergent integral).":"")}
+["vs","vn","va","vb"].forEach(i=>$(i).oninput=$(i).onchange=dVis);rot($("vc"),V2,dVis);
+/* ---- Tab 4: practice ---- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
+const V4=mkV();let Q=null,sc={ok:0,n:0};
+function newQ(){const type=ri(0,11);let q={type,solved:false},ans,text,sol,hint,faces,meth;
+if(type==0){const a=ri(-2,2),b=ri(-2,2),c0=ri(0,1),f=sq(1+a*a+b*b),v=ri(0,2);let D,DT;
+if(v==0){const p=ri(1,3),qq=ri(1,3);D=p*qq;DT=`the rectangle 0 ≤ x ≤ ${p}, 0 ≤ y ≤ ${qq}`;faces=planeRect(a,b,c0,p,qq)}else if(v==1){const s=ri(1,3);D=s*s/2;DT=`the triangle x ≥ 0, y ≥ 0, x + y ≤ ${s}`;faces=planeTri(a,b,c0,s)}else{const R=ri(1,2);D=PI*R*R;DT=`the disk x² + y² ≤ ${R*R}`;faces=planeDisk(a,b,c0,R)}
+ans=f*D;meth="Method 1";text=`Find the area of the part of the plane z = ${a}x + ${b}y + ${c0} above ${DT}.`;sol=`g_x = ${a}, g_y = ${b}\ndS = √(1 + ${a*a} + ${b*b}) dA = ${fm(f)} dA\nArea of D = ${fm(D)}, so Area = ${fm(f)} · ${fm(D)} = ${fm(ans)}`;hint="The stretch factor is constant for a plane: multiply by the area of the shadow region."}
+else if(type==1){const s=ri(1,3),v=pick(["1","z","x+y+z"]);ans=v=="1"?sq(3)*s*s/2:v=="z"?sq(3)*s**3/6:sq(3)*s**3/2;faces=octPlane(1,1,1,s);meth="Method 1";text=`Evaluate ∬ ${v==="1"?"1":v} dS over the part of the plane x + y + z = ${s} in the first octant.`;
+sol=`z = ${s} − x − y, g_x = g_y = −1, dS = √3 dA over x, y ≥ 0, x + y ≤ ${s}\n${v==="1"?`∬ dS = √3 · ${s*s}/2`:v==="z"?`∬ z dS = √3 ∬ (${s} − x − y) dA = √3 · ${s}³/6`:`x + y + z = ${s} on the plane, so ∬ = ${s} · √3 · ${s*s}/2`} = ${fm(ans)}`;hint="Project onto the xy-plane (a triangle). Use ∬ (s − x − y) dA over that triangle = s³/6."}
+else if(type==2){const R=ri(1,3),v=pick(["k","z","r2"]),k=ri(1,3);faces=coneS(R);meth="Method 1 (polar)";if(v=="k"){ans=k*sq(2)*PI*R*R;text=`Evaluate ∬ ${k} dS over the cone z = √(x² + y²), 0 ≤ z ≤ ${R}.`;sol=`dS = √2 dA over the disk r ≤ ${R}\n∬ ${k} dS = ${k}√2 · π${R*R} = ${fm(ans)}`}
+else if(v=="z"){ans=sq(2)*2*PI*R**3/3;text=`Evaluate ∬ z dS over the cone z = √(x² + y²), 0 ≤ z ≤ ${R}.`;sol=`z = r, dS = √2 dA\n∬ z dS = √2 ∫₀^2π ∫₀^${R} r · r dr dθ = √2 · 2π · ${R**3}/3 = ${fm(ans)}`}
+else{ans=sq(2)*PI*R**4/2;text=`Evaluate ∬ (x² + y²) dS over the cone z = √(x² + y²), 0 ≤ z ≤ ${R}.`;sol=`dS = √2 dA\n∬ r² dS = √2 ∫₀^2π ∫₀^${R} r³ dr dθ = √2 · 2π · ${R**4}/4 = ${fm(ans)}`}hint="For the cone 1 + g_x² + g_y² = 2, so dS = √2 dA. Use polar coordinates on the disk."}
+else if(type==3){const R=ri(1,3),v=pick(["z","1","r2"]);faces=hemS(R);meth="Method 1 / 2";ans=v=="z"?PI*R**3:v=="1"?2*PI*R*R:4*PI*R**4/3;text=`Evaluate ∬ ${v=="r2"?"(x² + y²)":v} dS over the upper hemisphere x² + y² + z² = ${R*R}, z ≥ 0.`;
+sol=`dS = (R/z) dA with R = ${R} over the disk r ≤ ${R}\n`+(v=="z"?`∬ z dS = ∬ R dA = ${R}·π${R*R} = ${fm(ans)}   (the z cancels)`:v=="1"?`∬ dS = ∬ R/√(R² − r²) dA = 2π R · R = ${fm(ans)}`:`∬ r² · R/√(R² − r²) dA = 2πR ∫₀^R r³/√(R² − r²) dr = 2πR · 2R³/3 = ${fm(ans)}`);hint="On the hemisphere dS = R/√(R² − x² − y²) dA. Polar coordinates: for ∬ z dS the z cancels completely."}
+else if(type==4){const a=ri(-2,2),b=ri(-2,2),c1=ri(1,3),m=ri(-2,2),n2=ri(-2,2),h=ri(0,2),v=ri(0,1);let D,DT;if(v==0){const p=ri(1,3),qq=ri(1,2);D=p*qq;DT=`the rectangle 0 ≤ x ≤ ${p}, 0 ≤ y ≤ ${qq}`;faces=planeRect(m,n2,h,p,qq)}else{const R=ri(1,2);D=PI*R*R;DT=`the disk x² + y² ≤ ${R*R}`;faces=planeDisk(m,n2,h,R)}
+const k=c1-a*m-b*n2;ans=k*D;meth="Method 1";text=`Find the upward flux of F = ⟨${a}, ${b}, ${c1}⟩ through the plane z = ${m}x + ${n2}y + ${h} over ${DT}.`;sol=`n dS = ⟨−g_x, −g_y, 1⟩ dA = ⟨${-m}, ${-n2}, 1⟩ dA\nF · ⟨${-m}, ${-n2}, 1⟩ = ${k} (constant)\nFlux = ${k} · ${fm(D)} = ${fm(ans)}`;hint="F · ⟨−g_x, −g_y, 1⟩ is constant here, so multiply by the area of D."}
+else if(type==5){const v=ri(0,2),R=ri(1,3);meth="Method 1";if(v==0){const m=ri(-2,2),n2=ri(-2,2),h=ri(1,3);ans=h*PI*R*R;faces=planeDisk(m,n2,h,R);text=`Find the upward flux of F = ⟨x, y, z⟩ through the plane z = ${m}x + ${n2}y + ${h} over the disk x² + y² ≤ ${R*R}.`;sol=`F · ⟨−${m}, −${n2}, 1⟩ = −${m}x − ${n2}y + z = ${h} (using z = ${m}x + ${n2}y + ${h})\nFlux = ${h} · π${R*R} = ${fm(ans)}`}
+else if(v==1){ans=-PI*R**4/2;faces=[F_((u,w)=>[u*cos(w),u*sin(w),u*u],0,R,0,2*PI)];text=`Find the upward flux of F = ⟨x, y, z⟩ through the paraboloid z = x² + y² over the disk x² + y² ≤ ${R*R}.`;sol=`⟨−g_x, −g_y, 1⟩ = ⟨−2x, −2y, 1⟩\nF · ⟨…⟩ = −2r² + r² = −r²\nFlux = −∫₀^2π ∫₀^${R} r³ dr dθ = −2π · ${R**4}/4 = ${fm(ans)}`}
+else{ans=0;faces=coneS(R);text=`Find the upward flux of F = ⟨x, y, z⟩ through the cone z = √(x² + y²) over the disk x² + y² ≤ ${R*R}.`;sol=`⟨−g_x, −g_y, 1⟩ = ⟨−x/r, −y/r, 1⟩\nF · ⟨…⟩ = −x²/r − y²/r + r = 0\nFlux = 0 (F is tangent to the cone)`}hint="Compute F · ⟨−g_x, −g_y, 1⟩ and simplify before integrating."}
+else if(type==6){const a=ri(1,3),b=ri(1,3),c=ri(1,3),d=6;ans=d**3/(2*a*b*c);faces=octPlane(a,b,c,d);meth="Method 2";text=`Find the upward flux of F = ⟨x, y, z⟩ through the part of the plane ${a}x + ${b}y + ${c}z = ${d} in the first octant.`;sol=`G = ${a}x + ${b}y + ${c}z, ∇G = ⟨${a}, ${b}, ${c}⟩, G_z = ${c}\nF · ∇G / G_z = (${a}x + ${b}y + ${c}z)/${c} = ${d}/${c}\nD: x, y ≥ 0, ${a}x + ${b}y ≤ ${d}, area = ${d}²/(2·${a}·${b}) = ${fm(d*d/(2*a*b))}\nFlux = (${d}/${c}) · ${fm(d*d/(2*a*b))} = ${fm(ans)}`;hint="F · ∇G equals d on the plane, so the integrand F · ∇G/G_z is the constant d/c. Then multiply by the area of the triangle in the xy-plane."}
+else if(type==7){const R=ri(1,3),h=ri(1,3),v=pick(["z","r2","flux"]);faces=cylS(R,h);meth="Method 1 (project to xz) or Method 3";
+if(v=="z"){ans=PI*R*h*h;text=`Evaluate ∬ z dS over the side of the cylinder x² + y² = ${R*R}, 0 ≤ z ≤ ${h}.`;sol=`Project onto the xz-plane: two sheets, dS = R/|y| dx dz = ${R}/√(${R*R} − x²) dx dz\n∫_{−${R}}^{${R}} ${R}/√(${R*R} − x²) dx = ${R}π\n∬ z dS = 2 · ∫₀^${h} z dz · ${R}π = ${fm(ans)}`}
+else if(v=="r2"){ans=2*PI*R**3*h;text=`Evaluate ∬ (x² + y²) dS over the side of the cylinder x² + y² = ${R*R}, 0 ≤ z ≤ ${h}.`;sol=`On the cylinder x² + y² = ${R*R}, so the integrand is the constant ${R*R}.\nArea of the side = 2π·${R}·${h} = ${fm(2*PI*R*h)} (from the xz-projection: 2 · ${h} · π${R})\n∬ = ${R*R} · ${fm(2*PI*R*h)} = ${fm(ans)}`}
+else{ans=2*PI*R*R*h;text=`Find the outward flux of F = ⟨x, y, 0⟩ through the side of the cylinder x² + y² = ${R*R}, 0 ≤ z ≤ ${h}.`;sol=`n = ⟨x, y, 0⟩/${R}, so F · n = (x² + y²)/${R} = ${R} (constant)\nFlux = ${R} · area = ${R} · 2π·${R}·${h} = ${fm(ans)}`}hint="A vertical surface cannot be written as z = g(x, y). Project onto the xz-plane (dS = R/|y| dA), or use the constant integrand and the known area."}
+else if(type==8){const R=ri(1,3);ans=sq(2)*PI*R**4/4;faces=planeDisk(1,0,0,R);meth="Method 1";text=`Evaluate ∬ x² dS over the part of the plane z = x above the disk x² + y² ≤ ${R*R}.`;sol=`g_x = 1, g_y = 0, dS = √2 dA\n∬ x² dS = √2 ∬ x² dA = √2 · π${R}⁴/4 = ${fm(ans)}\n(∬ x² dA over a disk of radius R is πR⁴/4.)`;hint="dS = √2 dA, and ∬ x² dA over a disk equals πR⁴/4."}
+else if(type==9){const H=ri(1,3);ans=PI*H*H/2;faces=[...parS(H),lid(sq(H),H)];meth="Method 4 (close the surface)";text=`Find the outward flux of F = ⟨x, y, z⟩ through the bowl z = x² + y², 0 ≤ z ≤ ${H} (open top, outward = away from the solid above it).`;
+sol=`Close with the lid z = ${H}. div F = 3; volume of the solid = π·${H}²/2\nTotal = 3 · π${H*H}/2 = ${fm(3*PI*H*H/2)}\nLid: F · k = z = ${H}, area π·${H} → ${fm(PI*H*H)}\nBowl = ${fm(3*PI*H*H/2)} − ${fm(PI*H*H)} = ${fm(ans)}`;hint="Closed surface = bowl + lid. Flux through the closed surface is ∭ div F dV; subtract the lid’s flux."}
+else if(type==10){const R=ri(1,2);ans=2*PI*R**3/3+PI*R*R;faces=[...hemS(R),lid(R,0)];meth="Method 4 (close the surface)";text=`Find the outward flux of F = ⟨0, 0, z + 1⟩ through the upper hemisphere x² + y² + z² = ${R*R}, z ≥ 0.`;sol=`div F = 1. Close with the base disk z = 0, outward normal −k.\nTotal = (2/3)π${R**3} = ${fm(2*PI*R**3/3)}\nBase: F · (−k) = −1, area π${R*R} → ${fm(-PI*R*R)}\nHemisphere = ${fm(2*PI*R**3/3)} − (${fm(-PI*R*R)}) = ${fm(ans)}`;hint="Add the disk z = 0 to close the surface; its normal is −k and F · (−k) = −(z + 1) = −1 there."}
+else{const R=ri(1,3),v=pick(["x2","rho2","z2"]);faces=sphS(R);meth="Method 3 (symmetry)";ans=v=="rho2"?4*PI*R**4:4*PI*R**4/3;text=`Evaluate ∬ ${v=="x2"?"x²":v=="z2"?"z²":"(x² + y² + z²)"} dS over the sphere x² + y² + z² = ${R*R}.`;sol=v=="rho2"?`The integrand is ${R*R} on the sphere: ${R*R} · 4π${R*R} = ${fm(ans)}`:`Symmetry: ∬ x² = ∬ y² = ∬ z², and the three add to ∬ ρ² dS = ${R*R}·4π${R*R}\nEach equals ${fm(4*PI*R**4)}/3 = ${fm(ans)}`;hint="Use x² + y² + z² = R² on the sphere and the symmetry between x, y and z."}
+Object.assign(q,{ans,text,sol,hint,faces,tol:Math.max(.01,.005*Math.abs(ans))});Q=q;$("xqt").textContent=text;$("xm").textContent="Suggested approach: "+meth;$("xans").value="";$("xfb").textContent="";$("xso").style.display="none";dQ()}
+function dQ(){if(!Q)return;$("xsc").textContent=`   score ${sc.ok} / ${sc.n}`;const c=ctx("xc"),b=bndM(Q.faces);V4.rad=b.rad;V4.ctr=b.ctr;V4.sc=165/b.rad;scene3(c,V4);mesh(c,V4,Q.faces,16,{})}
+function ansv(el){const s=el.value.trim().replace("−","-").replace(/π/g,"3.14159265");if(!/^[\d+\-*\/.()\s]+$/.test(s)||!s)return NaN;try{return Function('"use strict";return ('+s+')')()}catch(e){return NaN}}
+function reveal(){Q.solved=true;$("xso").style.display="block";$("xso").textContent=Q.sol}
+$("xchk").onclick=()=>{const a=ansv($("xans"));if(!isFinite(a)){$("xfb").innerHTML='<span class="no">Enter a number or an expression.</span>';return}if(Q.solved)return;sc.n++;
+if(Math.abs(a-Q.ans)<=Q.tol){sc.ok++;$("xfb").innerHTML='<span class="ok">Correct! Exact value ≈ '+fm(Q.ans)+".</span>";reveal()}else $("xfb").innerHTML='<span class="no">Not quite.</span> Try the hint or reveal the solution.';dQ()};
+$("xans").onkeydown=e=>{if(e.key=="Enter")$("xchk").onclick()};$("xhint").onclick=()=>$("xfb").textContent="Hint: "+Q.hint;$("xsol").onclick=()=>{if(!Q.solved)sc.n++;reveal();dQ()};$("xnew").onclick=newQ;rot($("xc"),V4,dQ);
+/* ---- Tab 5: fixed problem set ---- */
+const s3=sq(3),PS=[
+{t:"Find the area of the part of the plane z = 2x + 3y + 1 above the triangle with vertices (0,0), (1,0), (0,1).",m:"Method 1",ans:sq(14)/2,h:"dS = √(1 + g_x² + g_y²) dA with constant slopes.",s:"dS = √(1 + 4 + 9) dA = √14 dA; area of the triangle is 1/2\nArea = √14/2 ≈ 1.871"},
+{t:"Evaluate ∬ z dS over the part of the plane x + y + z = 2 in the first octant.",m:"Method 1",ans:4*s3/3,h:"z = 2 − x − y over a triangle; dS = √3 dA.",s:"√3 ∬ (2 − x − y) dA = √3 · 8/6 = 4√3/3 ≈ 2.309"},
+{t:"Evaluate ∬ (x² + y²) dS over the cone z = √(x² + y²), 0 ≤ z ≤ 2.",m:"Method 1, polar",ans:8*sq(2)*PI,h:"dS = √2 dA; integrate r² over the disk of radius 2.",s:"√2 ∫₀^2π ∫₀² r³ dr dθ = √2 · 2π · 4 = 8√2π ≈ 35.54"},
+{t:"Find the upward flux of F = ⟨x, y, z⟩ through z = 4 − x² − y², z ≥ 0.",m:"Method 1, polar",ans:24*PI,h:"n dS = ⟨2x, 2y, 1⟩ dA. Then F · n dS = 2r² + (4 − r²) = r² + 4.",s:"⟨−g_x, −g_y, 1⟩ = ⟨2x, 2y, 1⟩; F · ⟨…⟩ = 2r² + 4 − r² = r² + 4\nFlux = ∬_{r≤2} (r² + 4) dA = 2π (4 + 8) = 24π ≈ 75.40"},
+{t:"Find the outward flux of F = ⟨x, y, 3⟩ through the upper hemisphere x² + y² + z² = 4, z ≥ 0.",m:"Method 4",ans:68*PI/3,h:"Close with the disk z = 0 (normal −k). div F = 2.",s:"Total = ∭ 2 dV = 2 · (2/3)π·8 = 32π/3\nBase: F · (−k) = −3, area 4π → −12π\nHemisphere = 32π/3 + 12π = 68π/3 ≈ 71.21"},
+{t:"Evaluate ∬ z dS over the upper hemisphere of radius 3.",m:"Method 1 (z cancels)",ans:27*PI,h:"dS = (R/z) dA, so z dS = R dA.",s:"∬ z dS = ∬ 3 dA = 3 · π9 = 27π ≈ 84.82"},
+{t:"Evaluate ∬ (x² + y²) dS over the side of the cylinder x² + y² = 4, 0 ≤ z ≤ 3.",m:"Method 3",ans:48*PI,h:"The integrand equals 4 on the surface; the side area is 2πRh.",s:"Area = 2π · 2 · 3 = 12π; integrand = 4 → 48π ≈ 150.80"},
+{t:"Find the outward flux of F = ⟨x, y, 0⟩ through that cylinder side (x² + y² = 4, 0 ≤ z ≤ 3).",m:"Method 3",ans:24*PI,h:"F · n = (x² + y²)/R = R.",s:"n = ⟨x, y, 0⟩/2, F · n = 4/2 = 2; flux = 2 · 12π = 24π ≈ 75.40"},
+{t:"Find the upward flux of F = ⟨1, 2, 3⟩ through the part of x + y + z = 1 in the first octant.",m:"Method 2",ans:3,h:"G = x + y + z, G_z = 1; the integrand F · ∇G/G_z is constant.",s:"F · ∇G / G_z = (1 + 2 + 3)/1 = 6; area of the shadow triangle = 1/2\nFlux = 6 · 1/2 = 3"},
+{t:"Find the outward flux of F = ⟨x², y², z²⟩ through the sphere of radius 1 centred at (0, 0, 1).",m:"Method 4",ans:8*PI/3,h:"div F = 2(x + y + z); the average of z over the ball is the centre’s z-coordinate, 1.",s:"∭ 2(x + y + z) dV = 2 (x̄ + ȳ + z̄) V = 2(0 + 0 + 1) · (4π/3) = 8π/3 ≈ 8.378"}];
+let pi=0,pdone=PS.map(()=>false);
+function dPS(){const p=PS[pi];$("pqt").textContent=`Problem ${pi+1}. ${p.t}`;$("pm").textContent="Suggested approach: "+p.m;$("pans").value="";$("pfb").textContent="";$("pso").style.display="none";
+$("pnav").innerHTML="";PS.forEach((_,i)=>{const b=document.createElement("button");b.className="btn"+(i==pi?" on":"")+(pdone[i]?" done":"");b.textContent=i+1+(pdone[i]?" ✓":"");b.onclick=()=>{pi=i;dPS()};$("pnav").append(b)});$("pscore").textContent=`   ${pdone.filter(Boolean).length} of ${PS.length} solved`}
+$("pchk").onclick=()=>{const a=ansv($("pans")),p=PS[pi];if(!isFinite(a)){$("pfb").innerHTML='<span class="no">Enter a number or an expression.</span>';return}if(Math.abs(a-p.ans)<=Math.max(.01,.005*Math.abs(p.ans))){pdone[pi]=true;$("pfb").innerHTML='<span class="ok">Correct! ≈ '+fm(p.ans)+".</span>";$("pso").style.display="block";$("pso").textContent=p.s;dPS2()}else $("pfb").innerHTML='<span class="no">Not quite.</span> Try the hint or show the solution.'};
+function dPS2(){const k=$("pfb").innerHTML,s=$("pso").textContent,d=$("pso").style.display;dPS();$("pfb").innerHTML=k;$("pso").textContent=s;$("pso").style.display=d}
+$("pans").onkeydown=e=>{if(e.key=="Enter")$("pchk").onclick()};$("phint").onclick=()=>$("pfb").textContent="Hint: "+PS[pi].h;$("psol").onclick=()=>{$("pso").style.display="block";$("pso").textContent=PS[pi].s};
+/* ---- tabs ---- */
+function tab(n){[1,2,3,4,5].forEach(i=>{$("p"+i).classList.toggle("on",i==n);$("b"+i).setAttribute("aria-selected",i==n)});if(n==2)dVis();if(n==4)dQ();if(n==5)dPS()}
+[1,2,3,4,5].forEach(i=>$("b"+i).onclick=()=>tab(i));document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{tab(+b.dataset.go);scrollTo(0,0)});
+newQ();dPS();dVis();
+</script>
+</body>
+</html>
